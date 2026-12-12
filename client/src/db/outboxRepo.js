@@ -27,6 +27,14 @@ export async function setCursor(cursor) {
   return setMeta('cursor', cursor);
 }
 
+export async function getOwnerUserId() {
+  return getMeta('ownerUserId', null);
+}
+
+export async function setOwnerUserId(userId) {
+  return setMeta('ownerUserId', userId);
+}
+
 export async function getMode() {
   return getMeta('mode', 'guest');
 }
