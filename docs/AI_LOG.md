@@ -17,3 +17,9 @@
 - **What the AI generated:** `Note.js`, `ProcessedChange.js`, `sync.schemas.js`, `sse.service.js`, `sync.service.js`, `sync.controller.js`, `sync.routes.js`, `testHelpers.js`, `sync.push.test.js`, `sync.pull.test.js`, `sync.conflict.test.js`, `sync.idempotency.test.js`, and wired routes + shutdown into `app.js` and `server.js`.
 - **What I need to verify:** Run `npm test --workspace=server` and optionally exercise `/api/sync/push`, `/api/sync/pull`, and `/api/sync/events` with curl.
 - **Bugs found:** None yet.
+
+## Phase 4: Client data layer and sync engine
+- **Task:** Implement Dexie IndexedDB schema, repositories with outbox coalescing, `syncEngine.js`, `sseClient.js`, `conflicts.js`, React hooks (`useNotes`, `useSyncStatus`, `useOnline`), and Vitest unit tests.
+- **What the AI generated:** `db.js`, `outboxRepo.js`, `notesRepo.js`, `syncEngine.js`, `sseClient.js`, `conflicts.js`, `useNotes.js`, `useSyncStatus.js`, `useOnline.js`, `vitest.config.js`, `tests/setup.js`, and `tests/syncEngine.test.js`.
+- **What I need to verify:** Run `npm test --workspace=client` and verify two browser tabs sync a note once UI is wired in Phase 5.
+- **Bugs found:** None yet.
