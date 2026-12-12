@@ -29,3 +29,9 @@
 - **What the AI generated:** `index.html`, `styles/index.css`, `lib/flavors.js`, `components/ui/*`, `FlavorPicker.jsx`, `SearchBar.jsx`, `NoteCard.jsx`, `NoteList.jsx`, `NoteEditor.jsx`, `SyncStatus.jsx`, `EmptyJar.jsx`, `Login.jsx`, `App.jsx`, and `tests/syncStatus.test.jsx`.
 - **What I need to verify:** Run `npm run dev`, test creating/editing/pinning/searching/deleting notes (and Undo), guest mode, and multi-tab sync.
 - **Bugs found:** None yet.
+
+## Phase 6: Conflicts and PWA
+- **Task:** Implement `ConflictDialog` (Keep mine / Keep theirs / Keep both + tombstone Restore/Accept deletion), configure `vite-plugin-pwa` with manifest and offline-ready toast, and add `ConflictDialog` tests.
+- **What the AI generated:** `ConflictDialog.jsx`, `client/public/icon.svg`, updated `vite.config.js`, `main.jsx`, `App.jsx`, and `tests/conflictDialog.test.jsx`.
+- **What I need to verify:** Run the demo script (two windows live sync, offline edit + conflict resolution, delete + Undo, offline reload, guest mode).
+- **Bugs found:** None yet.

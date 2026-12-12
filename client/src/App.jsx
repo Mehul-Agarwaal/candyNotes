@@ -14,6 +14,7 @@ import {
 import { setMode } from './db/outboxRepo.js';
 import { requestSync, syncOnce } from './sync/syncEngine.js';
 import { startSseClient, stopSseClient } from './sync/sseClient.js';
+import { resolveKeepBoth, resolveKeepMine, resolveKeepTheirs } from './sync/conflicts.js';
 import Login from './pages/Login.jsx';
 import { Button } from './components/ui/Button.jsx';
 import { Spinner } from './components/ui/Spinner.jsx';
@@ -22,6 +23,7 @@ import { SearchBar } from './components/SearchBar.jsx';
 import { NoteList } from './components/NoteList.jsx';
 import { NoteEditor } from './components/NoteEditor.jsx';
 import { SyncStatus } from './components/SyncStatus.jsx';
+import { ConflictDialog } from './components/ConflictDialog.jsx';
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -34,9 +36,25 @@ export default function App() {
   const [slowBoot, setSlowBoot] = useState(false);
   const [showImportPrompt, setShowImportPrompt] = useState(false);
 
-  const { notes } = useNotes();
+  const { notes, conflicts } = useNotes();
   const syncStatus = useSyncStatus();
   const online = useOnline();
+
+  const activeConflict = conflicts[0] || null;
+  const activeConflictLocalNote = useMemo(
+    () => (activeConflict ? notes.find((n) => n.noteId === activeConflict.noteId) || null : null),
+    [activeConflict, notes]
+  );
+
+  useEffect(() => {
+    const onOfflineReady = () => {
+      setToast({ message: 'App ready to work offline' });
+    };
+    window.addEventListener('pwa:offline-ready', onOfflineReady);
+    return () => window.removeEventListener('pwa:offline-ready', onOfflineReady);
+  }, []);
+
+
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -77,6 +95,8 @@ export default function App() {
     };
   }, [user]);
 
+
+
   useEffect(() => {
     if (user && online) {
       syncOnce();
@@ -84,6 +104,8 @@ export default function App() {
   }, [user, online]);
 
   // Offer guest note import if user signs in and has unsynced local notes
+
+
   useEffect(() => {
     if (user && notes.some((n) => n.version === 0 && n.syncState !== 'synced')) {
       setShowImportPrompt(true);
@@ -263,6 +285,15 @@ export default function App() {
         actionLabel={toast?.actionLabel}
         onAction={toast?.onAction}
         onDismiss={() => setToast(null)}
+      />
+
+      <ConflictDialog
+        open={Boolean(activeConflict)}
+        localNote={activeConflictLocalNote}
+        serverNote={activeConflict?.serverNote}
+        onKeepMine={() => resolveKeepMine(activeConflict.noteId)}
+        onKeepTheirs={() => resolveKeepTheirs(activeConflict.noteId)}
+        onKeepBoth={() => resolveKeepBoth(activeConflict.noteId)}
       />
     </div>
   );
