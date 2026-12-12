@@ -163,11 +163,10 @@ npm run lint
 
 | Screen | Screenshot |
 |---|---|
-| Home / empty jar | ![Empty jar](client/public/icon.svg) |
+| Home / empty jar | ![Empty jar](./docs/screenshots/emptyJar.png) |
 | Note editor | ![Note editor](./docs/screenshots/editor.png) |
 | Login screen | ![Login](./docs/screenshots/login.png) |
 
-_Coming soon: add your screenshots under `docs/screenshots/` and update the links above._
 
 ### Demo video
 
