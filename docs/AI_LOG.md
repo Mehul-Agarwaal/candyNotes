@@ -5,3 +5,9 @@
 - **What the AI generated:** Root `package.json` with npm workspaces, `.gitignore`, `.env.example`, `eslint.config.js`, `.prettierrc`, `.github/workflows/ci.yml`, `server/src/` (`env.js`, `db.js`, `AppError.js`, `validate.js`, `errorHandler.js`, `health.routes.js`, `app.js`, `server.js`), and `client/src/` (`App.jsx`, `main.jsx`, `styles/index.css`, `vite.config.js`).
 - **What I need to verify:** Run `npm run dev`, visit `http://localhost:5173`, and confirm `/api/health` returns `{ ok: true, uptime }`.
 - **Bugs found:** None yet.
+
+## Phase 2: Auth
+- **Task:** Implement Google OAuth authorization code flow, Mongo-backed sessions, `requireAuth`, `csrfGuard`, auth rate limiting, backend auth tests, and minimal client login/auth state.
+- **What the AI generated:** `User.js`, `auth.service.js`, `auth.controller.js`, `auth.routes.js`, `requireAuth.js`, `csrfGuard.js`, `rateLimit.js`, `server/tests/auth.test.js`, `client/src/lib/api.js`, `client/src/hooks/useAuth.js`, `client/src/pages/Login.jsx`, and updated `app.js` and `App.jsx`.
+- **What I need to verify:** Configure Google OAuth credentials in `.env` and test signing in and out locally; run `npm test --workspace=server`.
+- **Bugs found:** None yet.
