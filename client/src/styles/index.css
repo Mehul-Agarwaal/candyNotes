@@ -3,11 +3,64 @@
 :root {
   --bg-vanilla: #fff8f0;
   --surface: #ffffff;
+  --surface-muted: #fdf1e6;
   --text-chocolate: #3b2a2f;
+  --text-muted: #6e585f;
+  --border-soft: rgba(59, 42, 47, 0.12);
+
+  --candy-bubblegum: #ff5fa2;
+  --candy-mint: #3ddba9;
+  --candy-lemon: #ffd84d;
+  --candy-grape: #8b5cf6;
+  --candy-orange: #ff9f45;
+  --candy-blueberry: #4da3ff;
+}
+
+[data-theme='dark'] {
+  --bg-vanilla: #231524;
+  --surface: #2f1e31;
+  --surface-muted: #3b263d;
+  --text-chocolate: #fff8f0;
+  --text-muted: #d8c2cc;
+  --border-soft: rgba(255, 248, 240, 0.14);
 }
 
 body {
   background-color: var(--bg-vanilla);
   color: var(--text-chocolate);
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+}
+
+@keyframes candy-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-candy-in {
+  animation: candy-pop 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-candy-in {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

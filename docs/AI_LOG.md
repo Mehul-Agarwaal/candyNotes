@@ -23,3 +23,9 @@
 - **What the AI generated:** `db.js`, `outboxRepo.js`, `notesRepo.js`, `syncEngine.js`, `sseClient.js`, `conflicts.js`, `useNotes.js`, `useSyncStatus.js`, `useOnline.js`, `vitest.config.js`, `tests/setup.js`, and `tests/syncEngine.test.js`.
 - **What I need to verify:** Run `npm test --workspace=client` and verify two browser tabs sync a note once UI is wired in Phase 5.
 - **Bugs found:** None yet.
+
+## Phase 5: UI
+- **Task:** Implement candy-shop design tokens, reusable UI components (`Button`, `Card`, `Badge`, `Modal`, `Toast`, `Spinner`), note list/editor/flavors/search/pin/delete-with-undo, sync status pill, empty jar SVG, login screen, guest mode, and guest note import.
+- **What the AI generated:** `index.html`, `styles/index.css`, `lib/flavors.js`, `components/ui/*`, `FlavorPicker.jsx`, `SearchBar.jsx`, `NoteCard.jsx`, `NoteList.jsx`, `NoteEditor.jsx`, `SyncStatus.jsx`, `EmptyJar.jsx`, `Login.jsx`, `App.jsx`, and `tests/syncStatus.test.jsx`.
+- **What I need to verify:** Run `npm run dev`, test creating/editing/pinning/searching/deleting notes (and Undo), guest mode, and multi-tab sync.
+- **Bugs found:** None yet.
