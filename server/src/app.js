@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -64,6 +66,15 @@ export function createApp() {
   app.use('/api', (_req, _res, next) => {
     next(new AppError('API route not found', 404, 'NOT_FOUND'));
   });
+
+  if (env.NODE_ENV === 'production') {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const clientDist = path.resolve(__dirname, '../../client/dist');
+    app.use(express.static(clientDist));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(clientDist, 'index.html'));
+    });
+  }
 
   app.use(errorHandler);
 

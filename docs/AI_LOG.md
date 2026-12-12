@@ -35,3 +35,9 @@
 - **What the AI generated:** `ConflictDialog.jsx`, `client/public/icon.svg`, updated `vite.config.js`, `main.jsx`, `App.jsx`, and `tests/conflictDialog.test.jsx`.
 - **What I need to verify:** Run the demo script (two windows live sync, offline edit + conflict resolution, delete + Undo, offline reload, guest mode).
 - **Bugs found:** None yet.
+
+## Phase 7: Deploy early-version check
+- **Task:** Configure Express to serve `client/dist` in production with SPA fallback, add `render.yaml` for Render free-tier deployment, and verify production build serving locally.
+- **What the AI generated:** Updated `server/src/app.js` for production static serving and created `render.yaml`.
+- **What I need to verify:** Push to GitHub, connect to Render (using `render.yaml` or manual settings), set env vars (`MONGODB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_BASE_URL`, `GOOGLE_REDIRECT_URI`), and verify the live URL including SSE.
+- **Bugs found:** None yet.
