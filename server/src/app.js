@@ -6,6 +6,7 @@ import MongoStore from 'connect-mongo';
 import { env } from './config/env.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import syncRoutes from './routes/sync.routes.js';
 import { csrfGuard } from './middleware/csrfGuard.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { AppError } from './utils/AppError.js';
@@ -58,6 +59,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/sync', syncRoutes);
 
   app.use('/api', (_req, _res, next) => {
     next(new AppError('API route not found', 404, 'NOT_FOUND'));

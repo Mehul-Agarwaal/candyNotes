@@ -1,6 +1,7 @@
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { createApp } from './app.js';
+import { closeAll as closeAllSse } from './services/sse.service.js';
 
 const app = createApp();
 let server;
@@ -23,6 +24,7 @@ async function start() {
 
 async function shutdown(signal) {
   console.log(`Received ${signal}, shutting down gracefully...`);
+  closeAllSse();
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }

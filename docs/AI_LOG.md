@@ -11,3 +11,9 @@
 - **What the AI generated:** `User.js`, `auth.service.js`, `auth.controller.js`, `auth.routes.js`, `requireAuth.js`, `csrfGuard.js`, `rateLimit.js`, `server/tests/auth.test.js`, `client/src/lib/api.js`, `client/src/hooks/useAuth.js`, `client/src/pages/Login.jsx`, and updated `app.js` and `App.jsx`.
 - **What I need to verify:** Configure Google OAuth credentials in `.env` and test signing in and out locally; run `npm test --workspace=server`.
 - **Bugs found:** None yet.
+
+## Phase 3: Sync backend
+- **Task:** Implement `Note` and `ProcessedChange` models, Zod sync validators, `sync.service.js` (version-based conflict detection, idempotency, monotonic `seq`, tombstones), `sse.service.js` (per-user stream map, 20s heartbeat, max 5 streams), sync controller/routes, and full backend test suite.
+- **What the AI generated:** `Note.js`, `ProcessedChange.js`, `sync.schemas.js`, `sse.service.js`, `sync.service.js`, `sync.controller.js`, `sync.routes.js`, `testHelpers.js`, `sync.push.test.js`, `sync.pull.test.js`, `sync.conflict.test.js`, `sync.idempotency.test.js`, and wired routes + shutdown into `app.js` and `server.js`.
+- **What I need to verify:** Run `npm test --workspace=server` and optionally exercise `/api/sync/push`, `/api/sync/pull`, and `/api/sync/events` with curl.
+- **Bugs found:** None yet.
