@@ -16,11 +16,12 @@ Version: **0.1.0** (private)
 1. [Overview](#overview)
 2. [Features](#features)
 3. [Tech Stack](#tech-stack)
-4. [Quick Start](#quick-start)
-5. [Deployment (Render)](#deployment-render)
-6. [Architecture (Phases)](#architecture-phase)
-7. [Bugs & Status](#bugs--status)
-8. [Contributing](#contributing)
+4. [Architecture Diagram](#architecture-diagram)
+5. [Demo](#demo)
+6. [Quick Start](#quick-start)
+7. [Deployment (Render)](#deployment-render)
+8. [Architecture (Phases)](#architecture-phase)
+9. [Contributing](#contributing)
 
 ---
 
@@ -72,6 +73,75 @@ Environment variables (see `[config]` below):
 | Auth | `google-auth-library`, `express-session`, CSRF guard |
 | Testing | Vitest, Jest, `@testing-library/react`, `@testing-library/jest-dom` |
 | Dev Tools | Concurrently, ESLint, Prettier |
+
+---
+
+## Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph Client["Client (React + Vite + Tailwind)"]
+        UI["UI Components\nNoteList, NoteEditor,\nFlavorPicker, SyncStatus,\nConflictDialog, Toast"]
+        State["React Hooks\nuseNotes, useSyncStatus,\nuseOnline"]
+        SyncEngine["Sync Engine\nsyncEngine.js"]
+        SSEClient["SSE Client\nsseClient.js"]
+        Dexie["Dexie IndexedDB\nnotes, outbox, conflicts"]
+        PWA["PWA\nvite-plugin-pwa"]
+    end
+
+    subgraph Server["Server (Express + MongoDB)"]
+        Auth["Auth\nGoogle OAuth2, Sessions,\nCSRF, Rate Limit"]
+        SSE["SSE Service\nstream map, heartbeat"]
+        SyncService["Sync Service\nconflict detection,\nidempotency, tombstones"]
+        Models["Models\nNote, ProcessedChange,\nUser"]
+        Static["Static Serving\nclient/dist (prod)"]
+    end
+
+    Browser["🌐 Browser\n(User)"]
+
+    Browser -->|HTTPS| UI
+    UI --> State
+    State --> SyncEngine
+    SyncEngine --> Dexie
+    SyncEngine -->|outbox| SSEClient
+    SSEClient <-->|SSE /api/sync/events| SSE
+    SyncEngine <-->|REST /api/sync/push, /pull| SyncService
+    SyncEngine <-->|Auth| Auth
+    SyncService --> Models
+    SSE --> Models
+    Auth --> Models
+    Static --> Browser
+    PWA -.->|Offline| Browser
+
+    classDef client fill:#e8f5e9,stroke:#2e7d32;
+    classDef server fill:#e3f2fd,stroke:#1565c0;
+    class Client,UI,State,SyncEngine,SSEClient,Dexie,PWA client;
+    class Server,Auth,SSE,SyncService,Models,Static server;
+```
+
+**Data Flow Summary**
+
+1. **User actions** → React UI → `useNotes` hook → Dexie (local-first) + outbox
+2. **Outbox coalescing** → `syncEngine` batches & pushes via REST (`/api/sync/push`)
+3. **Server** validates (Zod), detects conflicts via version field, writes `Note` + `ProcessedChange`
+4. **SSE stream** (`/api/sync/events`) pushes changes to all user tabs in real time
+5. **Conflict** → `ConflictDialog` (Keep mine / Keep theirs / Keep both)
+6. **Offline** → Dexie persists; PWA caches shell; sync resumes on reconnect
+
+---
+
+## Demo
+
+<!-- Replace this placeholder with a real demo video link when available -->
+[![Candy Notes Demo](https://img.youtube.com/vi/REPLACE_WITH_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID)
+
+*Click the thumbnail above to watch the demo (replace `REPLACE_WITH_VIDEO_ID` with your actual YouTube video ID).*
+
+**Alternatively**, host a short MP4/GIF in the repo (e.g., `docs/demo.mp4`) and link it directly:
+
+```markdown
+![Candy Notes Demo](docs/demo.mp4)
+```
 
 ---
 
@@ -129,25 +199,6 @@ GOOGLE_REDIRECT_URI=
 | 5 | UI | Candy‑shop design tokens, reusable components (`Button`, `Card`, `Badge`, `Modal`, `Toast`, `Spinner`), note list/editor/flavors/search/pin/delete‑with‑undo, sync status pill, empty jar SVG, login screen, guest mode, import |
 | 6 | Conflicts & PWA | `ConflictDialog`, PWA manifest & offline toast, tests |
 | 7 | Deploy early‑version check | Production static serving, `render.yaml`, SSE verification |
-
----
-
-## Bugs & Status
-
-- As of the latest commit history (2026‑12‑12), **no bugs were reported**.
-- Commit trail (most recent):
-  ```
-  fixed dependencies
-  fixes
-  added vite in package.json
-  chore: configure phase 7 production serving and render.yaml
-  feat: implement phase 6 conflict dialog and pwa
-  feat: implement phase 5 candy-shop ui and sync wiring
-  feat: implement phase 4 client data layer, sync engine, and tests
-  feat: implement phase 3 sync backend, sse, and tests
-  feat: implement phase 2 google oauth and session auth
-  init phase 1 monorepo foundation
-  ```
 
 ---
 
