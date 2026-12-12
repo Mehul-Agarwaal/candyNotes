@@ -191,6 +191,21 @@ Code0 helped me shape Candy Notes from the ground up, acting as a coding partner
 
 Each of these steps matches a phase in the commit history — from laying the foundation to the final production deployment — and Code0 was there to write code, catch details, and keep things moving.
 
+### Debugging story — when notes leaked between accounts
+
+After the app was working, I hit a serious problem while testing with two different Gmail accounts on the same browser: **after signing in with a second account, I could still see the first account’s notes.** That was a privacy bug — one person’s notes showing up in someone else’s jar.
+
+I brought the issue to Code0 and we traced it together:
+
+1. **Reproduced it in a test first** — we wrote a test that seeds the browser’s local database with one user’s notes, then signs in as a different user, and asserts that none of the old notes remain. That test failed before the fix, which confirmed the bug.
+2. **Traced the cause** — the server was correctly separating every account’s notes, but the app kept all notes in one shared local store (IndexedDB) and never cleaned it when the signed‑in user changed. So the second account inherited the first account’s cached notes.
+3. **Fixed it at the source** — Code0 helped add a small safeguard: the app now remembers which account owns the local data, and when the owner changes (sign‑out, or signing in with a different Google account) it wipes the local notes, outbox, and sync cursor before syncing the new account’s data. Reloading as the *same* user or staying in guest mode keeps your notes untouched.
+4. **Kept it from coming back** — four regression tests now cover: switching accounts wipes the old notes, reloading as the same user keeps them, guest notes survive a refresh, and signing out clears local data.
+
+This is a good example of how I used Code0 beyond writing features: spinning up small failing tests to prove a bug, tracing where the wrong state first appears, fixing the cause rather than the symptom, and landing tests so the bug can’t quietly return.
+
+**Scope note:** the fix works in a single browser profile. Opening the app in two *different* browsers or devices still shows each account’s own notes as before — the leak only happened when two accounts shared one browser’s local storage.
+
 ---
 
 ## Deployment

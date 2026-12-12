@@ -4,6 +4,7 @@ import { useAuth } from './hooks/useAuth.js';
 import { useNotes } from './hooks/useNotes.js';
 import { useSyncStatus } from './hooks/useSyncStatus.js';
 import { useOnline } from './hooks/useOnline.js';
+import { db } from './db/db.js';
 import {
   createNote,
   deleteNote,
@@ -11,7 +12,12 @@ import {
   restoreNote,
   updateNote,
 } from './db/notesRepo.js';
-import { setMode } from './db/outboxRepo.js';
+import {
+  getOwnerUserId,
+  setCursor,
+  setMode,
+  setOwnerUserId,
+} from './db/outboxRepo.js';
 import { requestSync, syncOnce } from './sync/syncEngine.js';
 import { startSseClient, stopSseClient } from './sync/sseClient.js';
 import { resolveKeepBoth, resolveKeepMine, resolveKeepTheirs } from './sync/conflicts.js';
@@ -24,6 +30,18 @@ import { NoteList } from './components/NoteList.jsx';
 import { NoteEditor } from './components/NoteEditor.jsx';
 import { SyncStatus } from './components/SyncStatus.jsx';
 import { ConflictDialog } from './components/ConflictDialog.jsx';
+
+// Wipes all local IndexedDB data so one signed-in user's notes never leak
+// into another account (or guest mode) on the same browser.
+async function clearAllLocalData() {
+  await db.notes.clear();
+  await db.conflicts.clear();
+  await db.outbox.clear();
+  // The sync cursor is per-user on the server, so it must never carry over
+  // to a different account — otherwise the new user's early notes (with
+  // lower seq values) would be missed by the pull loop.
+  await setCursor(0);
+}
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -69,18 +87,56 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  // Sync lifecycle when authenticated
+  // Sync lifecycle + local-data wipe on user change.
+  //
+  // The local IndexedDB has no user scoping, so the previous signed-in
+  // user's notes would otherwise leak into the next account (or guest
+  // mode) on the same browser. The wipe below runs only when the stored
+  // owner actually changes — not on ordinary reloads — so guest notes
+  // survive a refresh while not signed in, and a signed-in user's notes
+  // survive a refresh as the same user.
   useEffect(() => {
     if (!user) {
-      setMode('guest');
       stopSseClient();
+      getOwnerUserId()
+        .then(async (previousOwner) => {
+          if (previousOwner) {
+            await clearAllLocalData();
+            await setOwnerUserId(null);
+          }
+          await setMode('guest');
+          setSelectedId(null);
+          setShowImportPrompt(false);
+        })
+        .catch(() => {});
       return;
     }
 
-    setMode('user').then(() => {
+    const userId = user._id || user.id;
+    const startSync = () => {
       syncOnce();
       startSseClient();
-    });
+    };
+
+    getOwnerUserId()
+      .then(async (previousOwner) => {
+        if (previousOwner && previousOwner !== userId) {
+          await clearAllLocalData();
+        }
+        await setOwnerUserId(userId ?? null);
+        await setMode('user');
+        setSelectedId(null);
+        setShowImportPrompt(false);
+        startSync();
+      })
+      .catch(() => {
+        // If reading the previous owner fails, still start the sync so
+        // the user isn't blocked.
+        setMode('user');
+        setSelectedId(null);
+        setShowImportPrompt(false);
+        startSync();
+      });
 
     const onVisibility = () => {
       if (document.visibilityState === 'visible') syncOnce();
