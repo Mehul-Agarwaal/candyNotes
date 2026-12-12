@@ -1,213 +1,202 @@
 # Candy Notes
 
-> "Candy Notes - Your sweet little notebook"
+> Your sweet little notebook
 
-A personal note app built as a **monorepo** (`candy-notes`) with two workspaces:
+Candy Notes is a personal note‑taking app that feels like opening a candy jar — colorful, playful, and always within reach. It’s built as a **monorepo** (`candy-notes`) with two workspaces:
 
-- **`server`** – Express API backed by MongoDB (Mongoose), SSE streams, session auth, helmet/morgan/rate-limit.
-- **`client`** – React 18 + Vite frontend with Tailwind CSS, design tokens, PWA support, guest mode, and offline editing.
+- **`server`** — an Express API backed by MongoDB, with Google sign‑in, SSE real‑time updates, and production‑ready static serving.
+- **`client`** — a React + Vite frontend styled with Tailwind CSS, working offline through IndexedDB and syncing across tabs.
 
-Version: **0.1.0** (private)
-
----
-
-## Table of Contents
-
-1. [Overview](#overview)
-2. [Features](#features)
-3. [Tech Stack](#tech-stack)
-4. [Architecture Diagram](#architecture-diagram)
-5. [Demo](#demo)
-6. [Quick Start](#quick-start)
-7. [Deployment (Render)](#deployment-render)
-8. [Architecture (Phases)](#architecture-phase)
-9. [Contributing](#contributing)
+Version **0.1.0** (private).
 
 ---
 
-## Overview
+## Features and functionality
 
-This project ships as a monorepo with npm **workspaces** (`server`, `client`). It implements a note‑taking experience with sync between client and backend, Google OAuth2 session auth, version‑based conflict resolution, and optional guest import.
-
-Key routes:
-
-- `GET /api/health` → `{ ok: true, uptime }`
-- SSE endpoints for push/pull/sync events
-- Session protected routes via `requireAuth`
-
-Environment variables (see `[config]` below):
-
-| Key | Value | Sync |
-|---|---|---|
-| `NODE_ENV` | production | — |
-| `MONGODB_URI` | … | false |
-| `SESSION_SECRET` | auto‑generated | — |
-| `GOOGLE_CLIENT_ID` | … | false |
-| `GOOGLE_CLIENT_SECRET` | … | false |
-| `PUBLIC_BASE_URL` | … | false |
-| `GOOGLE_REDIRECT_URI` | … | false |
+- **Notes you can play with** — create, edit, pin, search, and delete notes, with undo so nothing is lost by mistake.
+- **Candy‑shop look** — flavor‑themed colors, reusable cards and buttons, and an empty‑jar illustration when there are no notes yet.
+- **Guest mode** — start writing notes right away, no account required. Import your guest notes when you sign in later.
+- **Real‑time sync** — open the app in two tabs and watch changes appear instantly across both, powered by server‑sent events.
+- **Works offline** — write and edit without an internet connection; changes save locally and sync back when you’re online again.
+- **Smart conflict handling** — if the same note is edited in two places, you choose whose version to keep (yours, theirs, or both).
+- **Installable app** — Progressive Web App support means you can add Candy Notes to your home screen and use it like a native app.
+- **Google sign‑in** — sign in with your Google account to keep your notes private and synced across devices.
+- **Health check** — a simple `/api/health` endpoint confirms the server is running.
 
 ---
 
-## Features
+## Technologies used
 
-- **Note lifecycle** – create, edit, pin, search, flavor picker, delete, undo.
-- **Sync engine** – outbox coalescing, version‑based conflict detection, tombstone restore/accept deletion, monotonic `seq`.
-- **SSE streaming** – per‑user stream map, 20 s heartbeat, max 5 streams.
-- **Conflict Dialog** – Keep mine / Keep theirs / Keep both (+ tombstone).
-- **PWA** – `vite-plugin-pwa`: manifest, offline‑ready toast notifications.
-- **Guest mode** – import notes without logging in.
-- **Design tokens & styling** – Tailwind CSS, `@tailwindcss/vite`, custom `lib/flavors.js`.
-- **Health check** – `/api/health` returning `{ ok: true, uptime }`.
-- **Production serving** – SPA fallback, static file serving via `render.yaml` (free tier on Render).
-
----
-
-## Tech Stack
-
-| Layer | Tool |
+| Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite, Tailwind CSS, Lucide icons, `fake-indexeddb`, jsdom |
-| Backend | Express 4.21, MongoDB (mongoose), `connect-mongo`, `morgan`, `helmet`, `express-rate-limit` |
-| Data | Dexie IndexedDB, Zod validation middleware |
-| Auth | `google-auth-library`, `express-session`, CSRF guard |
-| Testing | Vitest, Jest, `@testing-library/react`, `@testing-library/jest-dom` |
-| Dev Tools | Concurrently, ESLint, Prettier |
+| Frontend | React 18, Vite, Tailwind CSS, Lucide icons |
+| Offline data | Dexie (IndexedDB) |
+| Backend | Express, MongoDB (Mongoose) |
+| Real time | Server‑sent events (SSE) |
+| Sign‑in | Google OAuth, Express sessions |
+| Validation | Zod |
+| Testing | Vitest, Jest, Testing Library |
+| Deployment | Render (free tier), `render.yaml` |
+| Dev tooling | ESLint, Prettier, Concurrently |
 
 ---
 
-## Architecture Diagram
+## Application architecture
 
 ```mermaid
 flowchart TB
-    subgraph Client["Client (React + Vite + Tailwind)"]
-        UI["UI Components\nNoteList, NoteEditor,\nFlavorPicker, SyncStatus,\nConflictDialog, Toast"]
-        State["React Hooks\nuseNotes, useSyncStatus,\nuseOnline"]
-        SyncEngine["Sync Engine\nsyncEngine.js"]
-        SSEClient["SSE Client\nsseClient.js"]
-        Dexie["Dexie IndexedDB\nnotes, outbox, conflicts"]
-        PWA["PWA\nvite-plugin-pwa"]
+    subgraph Client["Candy Notes app (browser)"]
+        UI["Flavor-themed UI\nNote list · editor · search · undo"]
+        Hooks["React hooks\nuseNotes · useSyncStatus · useOnline"]
+        Sync["Sync engine\nbatches changes, resolves conflicts"]
+        Dexie["IndexedDB\nsaves notes locally, offline-first"]
+        PWA["PWA\ninstallable, offline shell"]
     end
 
-    subgraph Server["Server (Express + MongoDB)"]
-        Auth["Auth\nGoogle OAuth2, Sessions,\nCSRF, Rate Limit"]
-        SSE["SSE Service\nstream map, heartbeat"]
-        SyncService["Sync Service\nconflict detection,\nidempotency, tombstones"]
-        Models["Models\nNote, ProcessedChange,\nUser"]
-        Static["Static Serving\nclient/dist (prod)"]
+    subgraph Server["Candy Notes server (Express + MongoDB)"]
+        Auth["Google sign‑in\nsessions, CSRF protection"]
+        SSE["SSE streams\npushes updates to tabs"]
+        SyncSvc["Sync service\nconflict detection, version tracking"]
+        Models["Database\nnotes, users, processed changes"]
+        Static["Production serving\nclient dist + SPA fallback"]
     end
 
-    Browser["🌐 Browser\n(User)"]
-
-    Browser -->|HTTPS| UI
-    UI --> State
-    State --> SyncEngine
-    SyncEngine --> Dexie
-    SyncEngine -->|outbox| SSEClient
-    SSEClient <-->|SSE /api/sync/events| SSE
-    SyncEngine <-->|REST /api/sync/push, /pull| SyncService
-    SyncEngine <-->|Auth| Auth
-    SyncService --> Models
-    SSE --> Models
+    You["👤 You"] -->|open app| UI
+    UI --> Hooks
+    Hooks --> Dexie
+    Hooks --> Sync
+    Sync -->|send changes| SyncSvc
+    Sync <-->|live updates| SSE
+    SyncSvc --> Models
     Auth --> Models
-    Static --> Browser
-    PWA -.->|Offline| Browser
+    Static --> You
+    PWA -.->|works without internet| You
 
-    classDef client fill:#e8f5e9,stroke:#2e7d32;
+    classDef client fill:#f9f4ff,stroke:#7e57c2;
     classDef server fill:#e3f2fd,stroke:#1565c0;
-    class Client,UI,State,SyncEngine,SSEClient,Dexie,PWA client;
-    class Server,Auth,SSE,SyncService,Models,Static server;
+    class Client,UI,Hooks,Sync,Dexie,PWA client;
+    class Server,Auth,SSE,SyncSvc,Models,Static server;
 ```
 
-**Data Flow Summary**
+**How data flows**
 
-1. **User actions** → React UI → `useNotes` hook → Dexie (local-first) + outbox
-2. **Outbox coalescing** → `syncEngine` batches & pushes via REST (`/api/sync/push`)
-3. **Server** validates (Zod), detects conflicts via version field, writes `Note` + `ProcessedChange`
-4. **SSE stream** (`/api/sync/events`) pushes changes to all user tabs in real time
-5. **Conflict** → `ConflictDialog` (Keep mine / Keep theirs / Keep both)
-6. **Offline** → Dexie persists; PWA caches shell; sync resumes on reconnect
+1. You write a note → it’s saved locally in IndexedDB right away.
+2. The sync engine bundles the change and sends it to the server.
+3. The server checks for conflicts, saves the note, and pushes the update to your other open tabs via SSE.
+4. If you’re offline, changes wait in IndexedDB and sync automatically when you reconnect.
 
 ---
 
-## Demo
+## Setup and installation
 
-<!-- Replace this placeholder with a real demo video link when available -->
-[![Candy Notes Demo](https://img.youtube.com/vi/REPLACE_WITH_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID)
-
-*Click the thumbnail above to watch the demo (replace `REPLACE_WITH_VIDEO_ID` with your actual YouTube video ID).*
-
-**Alternatively**, host a short MP4/GIF in the repo (e.g., `docs/demo.mp4`) and link it directly:
-
-```markdown
-![Candy Notes Demo](docs/demo.mp4)
-```
-
----
-
-## Quick Start
+1. Clone the repository:
 
 ```bash
-# Install dependencies (workspace aware)
+git clone https://github.com/Mehul-Agarwaal/candyNotes.git
+cd candyNotes
+```
+
+2. Install dependencies for both workspaces:
+
+```bash
 npm install
+```
 
-# Development – runs server + client concurrently
-npm run dev   # → http://localhost:5173
+3. Prepare environment variables:
 
-# Build client only
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and fill in:
+
+| Variable | What it is |
+|---|---|
+| `NODE_ENV` | Set to `production` when deploying, `development` locally |
+| `MONGODB_URI` | Your MongoDB connection string |
+| `SESSION_SECRET` | A random secret for signing sessions |
+| `GOOGLE_CLIENT_ID` | From Google Cloud Console |
+| `GOOGLE_CLIENT_SECRET` | From Google Cloud Console |
+| `PUBLIC_BASE_URL` | Your app’s public URL (e.g., `http://localhost:5173`) |
+| `GOOGLE_REDIRECT_URI` | OAuth redirect URL from Google Cloud Console |
+
+---
+
+## Instructions to run the application
+
+### Local development
+
+Run the server and client together:
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- Backend health check: http://localhost:3000/api/health
+
+### Build for production
+
+```bash
 npm run build
+```
 
-# Run tests (both workspaces)
+### Run tests
+
+```bash
 npm test
+```
 
-# Lint
+### Lint
+
+```bash
 npm run lint
 ```
 
-### Environment
+---
 
-Copy `.env.example` → `.env` and fill in real values (see **Deployment** section).
+## Screenshots or short demonstration
+
+### Screenshots
+
+<!-- Replace the placeholder images below with real screenshots of the app -->
+
+| Screen | Screenshot |
+|---|---|
+| Home / empty jar | ![Empty jar](client/public/icon.svg) |
+| Note editor | ![Note editor](./docs/screenshots/editor.png) |
+| Login screen | ![Login](./docs/screenshots/login.png) |
+
+_Coming soon: add your screenshots under `docs/screenshots/` and update the links above._
+
+### Demo video
+
+<!-- Replace with your actual demo video link -->
+
+[![Watch the Candy Notes demo](https://img.youtube.com/vi/REPLACE_WITH_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID)
+
+_Coming soon: replace `REPLACE_WITH_VIDEO_ID` with your YouTube video ID, or embed an MP4/GIF from the repo._
 
 ---
 
-## Deployment (Render)
+## AI development experience — how I used Code0
 
-- Add the following keys in `.env`:
+Code0 helped me shape Candy Notes from the ground up, acting as a coding partner across the whole project. Instead of doing everything by hand, I used it to:
 
-```env
-NODE_ENV=production
-MONGODB_URI=mongodb://<host>:<port>/<db>
-SESSION_SECRET=<auto-generated>
-GOOGLE_CLIENT_ID=<id>
-GOOGLE_CLIENT_SECRET=<secret>
-PUBLIC_BASE_URL=http://localhost:5173
-GOOGLE_REDIRECT_URI=
-```
+1. **Set up the project skeleton** — got the monorepo structure, server foundation, and React/Vite client running together so we had a working starting point.
+2. **Add sign‑in with Google** — connected Google OAuth and session handling so users can log in and keep their notes private.
+3. **Make notes sync across tabs** — built the background engine that pushes changes between open windows and handles what happens when two edits collide.
+4. **Give it a playful look** — designed the candy‑shop color scheme, reusable components, and the empty‑jar illustration that give the app its character.
+5. **Make it work offline and ship it** — added Progressive Web App support and prepared everything for launch on Render.
 
-- Use `render.yaml` for the free‑tier Render setup and verify the live URL including SSE.
+Each of these steps matches a phase in the commit history — from laying the foundation to the final production deployment — and Code0 was there to write code, catch details, and keep things moving.
 
 ---
 
-## Architecture (Phases)
+## Deployment
 
-| Phase | Title | Highlights |
-|---|---|---|
-| 1 | Foundation | Monorepo structure, Express server, env validation, DB connection, health route, error handler, Zod validator, React/Vite/Tailwind, ESLint/Prettier |
-| 2 | Auth | Google OAuth2 flow, Mongo sessions, `requireAuth`, CSRF guard, rate limiting |
-| 3 | Sync backend | `Note`/`ProcessedChange` models, Zod sync validators, `sync.service.js` (conflict detection, idempotency, seq, tombstones), `sse.service.js` (stream map, heartbeat, max streams) |
-| 4 | Client data layer & sync engine | Dexie indexes, outbox coalescing, `syncEngine.js`, `sseClient.js`, `conflicts.js`, hooks (`useNotes`, `useSyncStatus`, `useOnline`) |
-| 5 | UI | Candy‑shop design tokens, reusable components (`Button`, `Card`, `Badge`, `Modal`, `Toast`, `Spinner`), note list/editor/flavors/search/pin/delete‑with‑undo, sync status pill, empty jar SVG, login screen, guest mode, import |
-| 6 | Conflicts & PWA | `ConflictDialog`, PWA manifest & offline toast, tests |
-| 7 | Deploy early‑version check | Production static serving, `render.yaml`, SSE verification |
+Candy Notes is ready to deploy on Render using `render.yaml` (free tier). Set the environment variables listed in **Setup and installation** in your Render dashboard, connect this repository, and deploy.
 
 ---
 
-## Contributing
-
-- See `.github/workflows/ci.yml` for the CI pipeline (run `npm test --workspace=server && npm test --workspace=client`).
-- Follow the phase order; each phase builds on the previous one.
-- PR review recommended after each phase.
-
----
-
-*Generated from commit history and repository overview.*
+*Built with Code0 — your AI coding partner.*
