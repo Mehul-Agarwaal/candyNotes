@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+:root {
+  --bg-vanilla: #fff8f0;
+  --surface: #ffffff;
+  --text-chocolate: #3b2a2f;
+}
+
+body {
+  background-color: var(--bg-vanilla);
+  color: var(--text-chocolate);
+  margin: 0;
+}
