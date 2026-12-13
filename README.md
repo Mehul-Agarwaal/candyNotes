@@ -172,9 +172,8 @@ npm run lint
 
 <!-- Replace with your actual demo video link -->
 
-[![Watch the Candy Notes demo](https://img.youtube.com/vi/REPLACE_WITH_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID)
+[![Watch the Candy Notes demo](https://img.youtube.com/vi/REPLACE_WITH_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=zpQ6Bkd9304)
 
-_Coming soon: replace `REPLACE_WITH_VIDEO_ID` with your YouTube video ID, or embed an MP4/GIF from the repo._
 
 ---
 
