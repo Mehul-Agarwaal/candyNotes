@@ -46,19 +46,19 @@ Version **0.1.0** (private).
 ```mermaid
 flowchart TB
     subgraph Client["Candy Notes app (browser)"]
-        UI["Flavor-themed UI\nNote list · editor · search · undo"]
-        Hooks["React hooks\nuseNotes · useSyncStatus · useOnline"]
-        Sync["Sync engine\nbatches changes, resolves conflicts"]
-        Dexie["IndexedDB\nsaves notes locally, offline-first"]
-        PWA["PWA\ninstallable, offline shell"]
+        UI["Flavor-themed UI<br/>Note list · editor · search · undo"]
+        Hooks["React hooks<br/>useNotes · useSyncStatus · useOnline"]
+        Sync["Sync engine<br/>batches changes, resolves conflicts"]
+        Dexie["IndexedDB<br/>saves notes locally, offline-first"]
+        PWA["PWA<br/>installable, offline shell"]
     end
 
     subgraph Server["Candy Notes server (Express + MongoDB)"]
-        Auth["Google sign‑in\nsessions, CSRF protection"]
-        SSE["SSE streams\npushes updates to tabs"]
-        SyncSvc["Sync service\nconflict detection, version tracking"]
-        Models["Database\nnotes, users, processed changes"]
-        Static["Production serving\nclient dist + SPA fallback"]
+        Auth["Google sign‑in<br/>sessions, CSRF protection"]
+        SSE["SSE streams<br/>pushes updates to tabs"]
+        SyncSvc["Sync service<br/>conflict detection, version tracking"]
+        Models["Database<br/>notes, users, processed changes"]
+        Static["Production serving<br/>client dist + SPA fallback"]
     end
 
     You["👤 You"] -->|open app| UI
